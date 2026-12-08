@@ -15,6 +15,7 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.lang.SuppressWarnings;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
@@ -54,6 +55,7 @@ public class VideoThumbnailPlugin implements FlutterPlugin, MethodCallHandler {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public void onMethodCall(@NonNull MethodCall call, @NonNull final Result result) {
         final Map<String, Object> args = call.arguments();
 
@@ -92,6 +94,7 @@ public class VideoThumbnailPlugin implements FlutterPlugin, MethodCallHandler {
         });
     }
 
+    @SuppressWarnings("deprecation")
     private static Bitmap.CompressFormat intToFormat(int format) {
         switch (format) {
             default:
@@ -100,7 +103,11 @@ public class VideoThumbnailPlugin implements FlutterPlugin, MethodCallHandler {
             case 1:
                 return Bitmap.CompressFormat.PNG;
             case 2:
-                return Bitmap.CompressFormat.WEBP;
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                    return Bitmap.CompressFormat.WEBP_LOSSY;
+                } else {
+                    return Bitmap.CompressFormat.WEBP;
+                }
         }
     }
 
